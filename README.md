@@ -287,9 +287,9 @@ SOC-CyberDeck categorizes each tool by its operational blue-team responsibility:
 
 ---
 
-### 2. Download and Run the Turnkey Installer
+### 2. Prepare the Host and Run the Installer
 
-Log into your target Ubuntu machine and run the following three commands:
+Review the prerequisites below before running the installer.
 
 ```bash
 # 1. Clone the repository
@@ -300,6 +300,8 @@ cd SOC-CyberDeck
 # Dedicated Linux lab host with Docker Compose v2, git, curl, openssl, ip and sudo.
 # Preserve your existing .env. Review passwords before startup.
 test -f .env || cp .env.example .env
+chmod 600 .env
+"${EDITOR:-vi}" .env
 # The full stack also needs an existing caldera/Dockerfile.
 chmod +x cyberdeck_install.sh
 
@@ -307,14 +309,13 @@ chmod +x cyberdeck_install.sh
 ./cyberdeck_install.sh
 ```
 
-#### What the installer does automatically:
-* Updates Ubuntu repositories and installs system prerequisites (`curl`, `git`, `jq`, `net-tools`, `yara`).
-* Installs the official Docker Engine and Docker Compose v2 plugins.
-* Generates self-signed SSL/TLS certificates for encrypted HTTPS communications.
-* Configures system kernel parameters (`vm.max_map_count=262144` for OpenSearch/Elasticsearch).
-* Configures network forwarding and firewall compatibility rules.
-* Builds and starts all 15 microservices under the unified `cyberdeck-net` Docker network.
-* Enables `cyberdeck-autostart.service` so all services automatically resume after a server reboot.
+#### Installation scope
+
+Use a dedicated Ubuntu lab host. Prepare Docker Engine, Compose v2, the required build contexts and the OpenSearch kernel settings before installation. Review the example credentials and network bindings before starting services. Keep the lab isolated.
+
+The installer checks Docker, prepares project settings and rules, checks Wazuh certificates, starts Compose, prepares the Fleet database and checks project containers. Review download warnings and verify each web interface before relying on it.
+
+Host package management, kernel settings, firewall changes, reboot services, Arkime initialization and MISP feed configuration are outside this installer. Existing host settings are preserved.
 
 ---
 
