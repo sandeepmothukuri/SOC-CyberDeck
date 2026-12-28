@@ -377,11 +377,11 @@ echo "📋 Incident PCAP saved: incident_${INCIDENT_ID}.pcap"
 
 ## 🔗 **Related Documentation**
 
-- **[Arkime Setup Guide](ARKIME_SETUP.md)** - Original Arkime configuration
-- **[Network Analysis Guide](USER_GUIDE.md#arkime-packet-analysis)** - Using Arkime for analysis
+- **[Arkime Setup Guide](../ARKIME_SETUP.md)** - Original Arkime configuration
+- **[Network Analysis Guide](../ARKIME_SETUP.md#-usage-examples)** - Using Arkime for analysis
 - **[Troubleshooting Guide](TROUBLESHOOTING.md)** - Common issues and solutions
 - **[API Reference](API_REFERENCE.md)** - Portal API integration
-- **[Security Guide](SECURITY.md)** - Security best practices
+- **[Security Guide](../SECURITY.md)** - Security best practices
 
 ---
 
