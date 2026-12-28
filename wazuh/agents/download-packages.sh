@@ -61,9 +61,9 @@ if [ -n "$SUDO_USER" ] && [ "$SUDO_USER" != "root" ]; then
 elif [ "$(id -u)" = "0" ]; then
     # Running as root directly (no SUDO_USER) - find the actual install user
     # Get the owner of the parent SOC-CyberDeck directory (works for ubuntu, cb, or any user)
-    SOC-CyberDeck_DIR="$(dirname "$(dirname "$(dirname "$SCRIPT_DIR")")")"
-    REAL_USER=$(stat -c '%U' "$SOC-CyberDeck_DIR" 2>/dev/null || stat -f '%Su' "$SOC-CyberDeck_DIR" 2>/dev/null || echo "ubuntu")
-    REAL_GROUP=$(stat -c '%G' "$SOC-CyberDeck_DIR" 2>/dev/null || stat -f '%Sg' "$SOC-CyberDeck_DIR" 2>/dev/null || echo "$REAL_USER")
+    SOC_CYBERDECK_DIR="$(dirname "$(dirname "$(dirname "$SCRIPT_DIR")")")"
+    REAL_USER=$(stat -c '%U' "$SOC_CYBERDECK_DIR" 2>/dev/null || stat -f '%Su' "$SOC_CYBERDECK_DIR" 2>/dev/null || echo "ubuntu")
+    REAL_GROUP=$(stat -c '%G' "$SOC_CYBERDECK_DIR" 2>/dev/null || stat -f '%Sg' "$SOC_CYBERDECK_DIR" 2>/dev/null || echo "$REAL_USER")
     echo "[*] Fixing file ownership for user: $REAL_USER (detected from directory owner)"
     chown -R "$REAL_USER:$REAL_GROUP" "$SCRIPT_DIR"
     echo "    ✓ Ownership set to $REAL_USER:$REAL_GROUP"

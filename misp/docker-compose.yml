@@ -1,8 +1,8 @@
 services:
   # This is capable to relay via gmail, Amazon SES, or generic relays
-  # See: https://hub.docker.com/r/ixdotai/smtp
+  # See: https://github.com/ix-ai/smtp
   mail:
-    image: ixdotai/smtp
+    image: ghcr.io/ix-ai/smtp:v0.7.2
     environment:
       - "SMARTHOST_ADDRESS=${SMARTHOST_ADDRESS}"
       - "SMARTHOST_PORT=${SMARTHOST_PORT}"
