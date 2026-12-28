@@ -48,7 +48,7 @@ SOAR Execution (Shuffle SOAR) ──► Unified Portal (SOC-CyberDeck Console)
 
 You **do not need programming or scripting skills** to deploy and operate SOC-CyberDeck:
 
-1. **One-Command Setup**: A single shell script (`./cyberdeck_install.sh`) handles system packages, Docker dependencies, SSL certificates, network routing, and container bring-up.
+1. **Project setup** requires a prepared Docker host. The installer preserves firewall rules, other Docker projects and existing checkouts.
 2. **Pre-Wired Docker Network (`cyberdeck-net`)**: All tools communicate out-of-the-box using internal DNS names (e.g. `http://misp-core:80`, `https://wazuh-dashboard:5601`).
 3. **Copy-and-Paste Agent Deployment**: The CyberDeck Web Portal generates ready-to-run installation commands for Windows, Linux, and macOS endpoints with server IPs and certificates pre-populated.
 4. **GUI-First Workflow**: Every single capability—from adversary emulation in Caldera to workflow automation in Shuffle—is operated through clean, interactive web interfaces.
@@ -287,9 +287,9 @@ SOC-CyberDeck categorizes each tool by its operational blue-team responsibility:
 
 ---
 
-### 2. Download and Run the Turnkey Installer
+### 2. Prepare the Host and Run the Installer
 
-Log into your target Ubuntu machine and run the following three commands:
+Review the prerequisites below before running the installer.
 
 ```bash
 # 1. Clone the repository
@@ -297,20 +297,25 @@ git clone https://github.com/sandeepmothukuri/SOC-CyberDeck.git
 cd SOC-CyberDeck
 
 # 2. Grant executable permission to the installer
+# Dedicated Linux lab host with Docker Compose v2, git, curl, openssl, ip and sudo.
+# Preserve your existing .env. Review passwords before startup.
+test -f .env || cp .env.example .env
+chmod 600 .env
+"${EDITOR:-vi}" .env
+# The full stack also needs an existing caldera/Dockerfile.
 chmod +x cyberdeck_install.sh
 
 # 3. Launch the automated installation
 ./cyberdeck_install.sh
 ```
 
-#### What the installer does automatically:
-* Updates Ubuntu repositories and installs system prerequisites (`curl`, `git`, `jq`, `net-tools`, `yara`).
-* Installs the official Docker Engine and Docker Compose v2 plugins.
-* Generates self-signed SSL/TLS certificates for encrypted HTTPS communications.
-* Configures system kernel parameters (`vm.max_map_count=262144` for OpenSearch/Elasticsearch).
-* Configures network forwarding and firewall compatibility rules.
-* Builds and starts all 15 microservices under the unified `cyberdeck-net` Docker network.
-* Enables `cyberdeck-autostart.service` so all services automatically resume after a server reboot.
+#### Installation scope
+
+Use a dedicated Ubuntu lab host. Prepare Docker Engine, Compose v2, the required build contexts and the OpenSearch kernel settings before installation. Review the example credentials and network bindings before starting services. Keep the lab isolated.
+
+The installer checks Docker, prepares project settings and rules, checks Wazuh certificates, starts Compose, prepares the Fleet database and checks project containers. Review download warnings and verify each web interface before relying on it.
+
+Host package management, kernel settings, firewall changes, reboot services, Arkime initialization and MISP feed configuration are outside this installer. Existing host settings are preserved.
 
 ---
 
@@ -370,17 +375,17 @@ All maintenance tasks are encapsulated in ready-to-run helper scripts:
 
 | Script | Purpose |
 | :--- | :--- |
-| [`./cyberdeck_install.sh`](file:///cyberdeck_install.sh) | Turnkey installer handling system setup, Docker, and full stack orchestration |
-| [`./force-start.sh`](file:///force-start.sh) | Cleanly restarts Docker and safely brings up all services if a host freezes |
-| [`./verify-post-reboot.sh`](file:///verify-post-reboot.sh) | Diagnostic suite that verifies systemd status, Docker containers, and open ports |
-| [`./fix-docker-external-access.sh`](file:///fix-docker-external-access.sh) | Automatically repairs iptables forwarding rules for external VM and host access |
-| [`./fix-fleet.sh`](file:///fix-fleet.sh) | Re-synchronizes Fleet server configurations and re-generates enroll secrets |
-| [`./update-network-interface.sh`](file:///update-network-interface.sh) | Re-binds Suricata & Arkime listeners when your host network interface changes |
+| [`./cyberdeck_install.sh`](cyberdeck_install.sh) | Project installer for a prepared Linux host with Docker Compose |
+| [`./force-start.sh`](force-start.sh) | Cleanly restarts Docker and safely brings up all services if a host freezes |
+| [`./verify-post-reboot.sh`](verify-post-reboot.sh) | Diagnostic suite that verifies systemd status, Docker containers, and open ports |
+| [`./fix-docker-external-access.sh`](fix-docker-external-access.sh) | Automatically repairs iptables forwarding rules for external VM and host access |
+| [`./fix-fleet.sh`](fix-fleet.sh) | Re-synchronizes Fleet server configurations and re-generates enroll secrets |
+| [`./update-network-interface.sh`](update-network-interface.sh) | Re-binds Suricata & Arkime listeners when your host network interface changes |
 
 ---
 
 ## 📄 License & Attribution
 
-Distributed under the MIT License. See [LICENSE](file:///LICENSE) for details.
+Distributed under the MIT License. See [LICENSE](LICENSE) for details.
 
 *Built with ❤️ for the cybersecurity, blue team, and detection engineering community.*
