@@ -1,6 +1,6 @@
 #!/bin/bash
 # argument parsing
-TAG=""
+TAG=()
 PCAPDIR="/data/pcap"
 pcapdir_set=false
 
@@ -31,9 +31,7 @@ while getopts ":d:t:h" options; do
       pcapdir_set=true
       ;;
     t)
-      IFS=','
-      TAG=($OPTARG)
-      unset IFS
+      IFS=',' read -r -a TAG <<< "$OPTARG"
       ;;
     :)
       echo "Error: -${OPTARG} requires an argument."
@@ -82,17 +80,13 @@ find $PCAPDIR -type f -name '*.pcap*' | while read file; do
 done
 
 
-# process the tags
-tags_cmd=""
-for t in ${TAG[@]}; do
-  tags_cmd="$tags_cmd --tag $t"
+# Keep each tag as one argument, including whitespace and glob characters.
+tags_cmd=()
+for t in "${TAG[@]}"; do
+  if [[ -n "$t" ]]; then
+    tags_cmd+=(--tag "$t")
+  fi
 done
-# remove leading spaces
-tags_cmd="${tags_cmd## }"
 
-
-# the command string
-CMD_STRING="$ARKIMEDIR/bin/capture --config $ARKIMEDIR/etc/config.ini --host $ARKIME_HOSTNAME --pcapdir $PCAPDIR --skip --recursive $tags_cmd"
-
-# execute the command
-eval $CMD_STRING
+"$ARKIMEDIR/bin/capture" --config "$ARKIMEDIR/etc/config.ini" \
+  --host "$ARKIME_HOSTNAME" --pcapdir "$PCAPDIR" --skip --recursive "${tags_cmd[@]}"

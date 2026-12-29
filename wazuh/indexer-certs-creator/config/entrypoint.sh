@@ -39,7 +39,7 @@ chmod 700 /$CERT_TOOL
 ## Execute cert tool and parsin cert.yml to set UID permissions
 source /$CERT_TOOL -A
 nodes_server=$( cert_parseYaml /config.yml | grep -E "nodes[_]+server[_]+[0-9]+=" | sed -e 's/nodes__server__[0-9]=//' | sed 's/"//g' )
-node_names=($nodes_server)
+mapfile -t node_names < <(printf %s "$nodes_server")
 
 echo "Moving created certificates to the destination directory"
 cp /wazuh-certificates/* /certificates/
@@ -54,7 +54,7 @@ cp /certificates/root-ca.key /certificates/root-ca-manager.key
 chown 999:999 /certificates/root-ca-manager.pem
 chown 999:999 /certificates/root-ca-manager.key
 
-for i in ${node_names[@]};
+for i in "${node_names[@]}";
 do
   chown 999:999 "/certificates/${i}.pem"
   chown 999:999 "/certificates/${i}-key.pem"

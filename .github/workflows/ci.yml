@@ -53,11 +53,15 @@ jobs:
 
       - name: Lint shell scripts
         run: |
-          find . -name "*.sh" -not -path "./.git/*" | sort > /tmp/scripts.txt
-          while IFS= read -r f; do
-            shellcheck -S warning -e SC2034,SC1091,SC2154,SC1090,SC2086,SC2046 "$f" && echo "  OK: $f" || echo "  WARN: $f"
-          done < /tmp/scripts.txt
-          echo "Shellcheck complete"
+          git ls-files -z -- '*.sh' > "$RUNNER_TEMP/scripts.list"
+          status=0
+          while IFS= read -r -d '' f; do
+            # Show warnings and fail the job on errors or tool failures.
+            if ! shellcheck -S warning -- "$f"; then
+              shellcheck -S error -- "$f" || status=1
+            fi
+          done < "$RUNNER_TEMP/scripts.list"
+          exit "$status"
 
   validate-json:
     name: JSON Validation
