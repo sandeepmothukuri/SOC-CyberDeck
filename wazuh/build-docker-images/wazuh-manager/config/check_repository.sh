@@ -1,3 +1,4 @@
+#!/bin/bash
 ## variables
 APT_KEY=https://packages-dev.wazuh.com/key/GPG-KEY-WAZUH
 GPG_SIGN="gpgcheck=1\ngpgkey=${APT_KEY}]"

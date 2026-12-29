@@ -195,7 +195,10 @@ update_misp_data_files(){
             return 0;
         fi
     fi
-    for DIR in $(ls /var/www/MISP/app/files.dist); do
+    local entry DIR
+    for entry in /var/www/MISP/app/files.dist/*; do
+        [[ -e "$entry" || -L "$entry" ]] || continue
+        DIR=${entry##*/}
         if [ "$DIR" = "certs" ] || [ "$DIR" = "img" ] || [ "$DIR" == "taxonomies" ] || [ "$DIR" == "terms" ] || [ "$DIR" == "misp-objects" ] ; then
             echo "... rsync -azh \"/var/www/MISP/app/files.dist/$DIR\" \"/var/www/MISP/app/files/\""
             rsync -azh "/var/www/MISP/app/files.dist/$DIR" "/var/www/MISP/app/files/"
@@ -284,8 +287,8 @@ init_nginx() {
         echo "... setting 'real_ip_recursive on'"
         sed -i "/index index.php/a real_ip_header X-Forwarded-For;\nreal_ip_recursive on;" /etc/nginx/includes/misp
         if [[ ! -z "$NGINX_SET_REAL_IP_FROM" ]]; then
-            SET_REAL_IP_FROM_PRINT=$(echo $NGINX_SET_REAL_IP_FROM | tr ',' '\n')
-            for real_ip in ${SET_REAL_IP_FROM_PRINT[@]}; do
+            IFS=', ' read -r -a SET_REAL_IP_FROM_PRINT <<< "$NGINX_SET_REAL_IP_FROM"
+            for real_ip in "${SET_REAL_IP_FROM_PRINT[@]}"; do
                 echo "... setting 'set_real_ip_from ${real_ip}'"
             done
             SET_REAL_IP_FROM=$(echo $NGINX_SET_REAL_IP_FROM | tr ',' '\n' | while read line; do echo -n "set_real_ip_from ${line};\n"; done)
